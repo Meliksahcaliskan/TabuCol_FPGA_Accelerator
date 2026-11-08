@@ -6,8 +6,8 @@ DSJC125.5_C_single <- read.csv("../DSJC/performans_testleri/DSJC125.5/DSJC125.5_
 library(glue)
 
 testbench <- data.frame(
-  klasor = c("DSJC", "DSJC", "DSJC", "DSJC", "flat", "le", "le", "le", "le"),
-  ad     = c("DSJC125.1", "DSJC125.5", "DSJC125.9", "DSJC250.1",
+  klasor = c("DSJC", "DSJC", "DSJC", "DSJC", "DSJC", "flat", "le", "le", "le", "le"),
+  ad     = c("DSJC125.1", "DSJC125.5", "DSJC125.9", "DSJC250.1", "DSJC250.9",
              "flat300_20_0", "le450_15a", "le450_15b", "le450_25a", "le450_25b")
 )
 
@@ -24,13 +24,16 @@ single_performans_tests <- setNames(
   testbench$ad
 )
 
-
+summary(ready_single_performans)
 
 names(single_performans_tests)
 
-ready_single_performans <- bind_rows(single_performans_tests)
+ready_single_performans <- single_performans_tests |> 
+  bind_rows() |> 
+  filter(substr(Date, 1, 10) == "2026-10-26")
 
-write.csv(ready_single_performans, "Tables/Single_performans_test.csv")
+
+write.csv(ready_single_performans, "Tables/Single_performans_test_new_count_base.csv")
 
 ready_single_performans <- read.csv("Tables/Single_performans_test.csv")
 
@@ -65,40 +68,4 @@ testbench_summary |>
     title     = "Testbench Performans Karşılaştırması — C vs Bitbase",
     subtitle  = "Testbench / Ortalama Çözüm Süresi | Etiket: C/Bitbase Hız Oranı",
     filename  = "Performans_Testleri/Testbench_Avg_Solve_Time_C_vs_Bitbase.png"
-  ) +
-  geom_label(
-    data          = testbench_ratio_labels,
-    aes(x = data, y = label_y, label = ratio_label),
-    inherit.aes   = FALSE,
-    vjust         = -0.4,
-    color         = "#f9e2af",
-    fill          = "#313244",
-    size          = 3,
-    fontface      = "bold",
-    label.size    = 0.3,
-    label.padding = unit(0.15, "lines")
-  )
-
-performans_testi <- performans_testi |> 
-  group_by(Mode) |> 
-  group_by(Dataset) |> 
-  mutate(
-    Avg_solve_time = mean(Solve_time, na.rm = TRUE),
-    min_solve_time = min(Solve_time, na.rm = TRUE),
-    max_solve_time = max(Solve_time, na.rm = TRUE)
-  )
-
-performans_testi |> 
-  filter(Solve_count == 0) |> 
-  plot_tabu_performance_by_group(
-    x_col = Dataset,
-    y_col = Avg_solve_time,
-    group_col = Mode,
-    title = "C ve Bitbase Performance Karşılaştırması",
-    subtitle = "Kolay graphlar",
-    filename = "Performans_Testleri/Bitbase_Performance_Test_0.png"
-  )
-  
-
-
-  
+  ) 

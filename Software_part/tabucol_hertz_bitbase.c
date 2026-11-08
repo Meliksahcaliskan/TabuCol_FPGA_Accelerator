@@ -55,6 +55,7 @@ static uint64_t **conflict_matrix;
 static uint64_t **color_array;
 static int *vertex_color;
 static int **tabu_matrix;
+static int **vertex_color_conflicts;
 
 
 
@@ -183,17 +184,25 @@ int solve(int vertex_N, int color_num, int word_num, int iter, int rep, tabu_nod
 
 
     fs = 0;
-
+    int conflict_sum = 0;
     // fs sayısını hesaplama ve conflict arrayi ayarlama
     
     //printf("Conflict matrix olusturuluyor\n");
     for (i = 0; i < vertex_N; i++){
 
-        for (int w = 0; w < word_num; w++){
-            //fs = fs + (edge_matrix[i][j]*(color_array[i] == color_array[j]));
-            fs += __builtin_popcountll(edge_matrix[i][w] & color_array[vertex_color[i]][w]);
-            conflict_matrix[i][w] = edge_matrix[i][w] & color_array[vertex_color[i]][w];
+        for (int c = 0; c < color_num; c++){
+            conflict_sum = 0;
+            for (int w = 0; w < word_num; w++){
+                //fs = fs + (edge_matrix[i][j]*(color_array[i] == color_array[j]));
+                conflict_sum += __builtin_popcountll(edge_matrix[i][w] & color_array[c][w]);
+                
+                if (c == vertex_color[i])
+                    conflict_matrix[i][w] = edge_matrix[i][w] & color_array[c][w];
+            }
+            vertex_color_conflicts[i][c] = conflict_sum;
         }
+        fs += vertex_color_conflicts[i][vertex_color[i]];
+        
     }
 
     fs /= 2;
@@ -217,7 +226,8 @@ int solve(int vertex_N, int color_num, int word_num, int iter, int rep, tabu_nod
     }
 
     
-   
+    int n_conflict = 0;
+    int conf_buf[vertex_N];
     if (!debug){
 
         while (fs > 0 && iter > 0){
@@ -225,22 +235,27 @@ int solve(int vertex_N, int color_num, int word_num, int iter, int rep, tabu_nod
             rep_temp = rep;
             fs_min = vertex_N*vertex_N+1;
 
-        
+            n_conflict = 0;
+            for (v = 0; v < vertex_N; v++)
+                if (vertex_color_conflicts[v][vertex_color[v]] > 0)
+                    conf_buf[n_conflict++] = v;
+
             while (rep_temp > 0){
                 
                 
                 valid = 0;
                 asp_valid = 0;
+                
+                
 
                 do{
-                    fs_temp = fs;
                     
-                    do{
                         
-                        rand_vertex = rand() % vertex_N;
-                        //printf("The random vertex selection: %d - %d\n", rand_vertex, is_vertex_conflict(rand_vertex, word_num));
-                    }while (is_vertex_conflict(rand_vertex, word_num) == 0);
+                    rand_vertex = conf_buf[rand() % n_conflict];
                     
+                    
+                    
+
                     do{
                         rand_color = rand() % color_num;
                         
@@ -251,14 +266,7 @@ int solve(int vertex_N, int color_num, int word_num, int iter, int rep, tabu_nod
                     fs_minus = 0; 
                     fs_plus = 0;
                     
-                   
-                    for (w = 0; w < word_num; w++){
-                        fs_minus += __builtin_popcountll(edge_matrix[rand_vertex][w] & color_array[vertex_color[rand_vertex]][w]);
-                        fs_plus += __builtin_popcountll(edge_matrix[rand_vertex][w] & color_array[rand_color][w]);
-                    }
-                
-                    
-                    fs_temp += (fs_plus - fs_minus);
+                    fs_temp = fs + vertex_color_conflicts[rand_vertex][rand_color] - vertex_color_conflicts[rand_vertex][vertex_color[rand_vertex]];
 
                     //printf("The vertex candidate: %d\nThe color candidate: %d\nTemp fs: %d\n", rand_vertex, rand_color, fs_temp);
 
@@ -290,42 +298,46 @@ int solve(int vertex_N, int color_num, int word_num, int iter, int rep, tabu_nod
             }
             fs = fs_min;
             
-            //printf("The move is applied\n");
-            
+            int old_c = vertex_color[vertex_min];
+
             tabu_cur->vertex = vertex_min;
-            tabu_cur->color = vertex_color[vertex_min];
-            move_vertex(color_array, vertex_min, vertex_color[vertex_min], color_min);
-            //tabu_matrix[vertex_min][vertex_color[vertex_min]] = iter - tabu_tenure;
-            vertex_color[vertex_min] = color_min;
-            
-            
-            fprintf(conflict_file, "x%d->%dx\n", vertex_min, color_min);
-
-            /// Muhtemelen burası
-            
-
-            /* for (v = 0; v < vertex_N; v++){
-                printf("%d ", get_bit(conflict_matrix[vertex_min], v));
-            }
-            printf("\nThe target vertex: %d\n", vertex_min);
-            printf("fs plus: %d\nfs minus: %d\n", fs_plus, fs_minus); */
-
-            
-
-            
-            
-            for (i = 0; i < vertex_N; i++){
-
-                
-                for (int w = 0; w < word_num; w++){
-                    conflict_matrix[i][w] = edge_matrix[i][w] & color_array[vertex_color[i]][w];
-                }
-                
-                
-            }
-            
+            tabu_cur->color  = old_c;
             tabu_cur = tabu_cur->next;
-            //print_tabu_list(tabu_cur);
+
+            move_vertex(color_array, vertex_min, old_c, color_min);
+            vertex_color[vertex_min] = color_min;
+
+            fprintf(conflict_file, "x%d->%dx\n", vertex_min, color_min);
+            
+            
+            
+            for (w = 0; w < word_num; w++) {
+                uint64_t bits = edge_matrix[vertex_min][w];
+                while (bits) {
+                    int u = (w << 6) + __builtin_ctzll(bits);   /* lowest set bit */
+
+                    /* count table: u now has one more neighbor colored color_min,
+                       one fewer colored old_c */
+                    vertex_color_conflicts[u][color_min]++;
+                    vertex_color_conflicts[u][old_c]--;
+
+                    /* conflict bit rows: bit vertex_min in u's row means
+                       "neighbor vertex_min has the same color as u" */
+                    if (vertex_color[u] == old_c)
+                        clr_bit(conflict_matrix[u], vertex_min);
+                    else if (vertex_color[u] == color_min)
+                        set_bit(conflict_matrix[u], vertex_min);
+
+                    bits &= bits - 1;                           /* clear lowest set bit */
+                }
+            }
+
+            /* ── Recompute the moved vertex's own conflict row: O(W) ─────── */
+            for (w = 0; w < word_num; w++)
+                conflict_matrix[vertex_min][w] =
+                    edge_matrix[vertex_min][w] & color_array[color_min][w];
+
+            
             iter--;
             //printf("The current fs: %d\n", fs);       
             
@@ -409,11 +421,20 @@ int main(int argc, char** argv){
     conflict_matrix = (uint64_t **)malloc(vertex_N*sizeof(uint64_t*));
     color_array = (uint64_t**)malloc(color_num*sizeof(uint64_t*));
     vertex_color = (int *)malloc(vertex_N*sizeof(int));
+    vertex_color_conflicts = (int **)malloc(vertex_N*sizeof(int *));
 
     for (i = 0; i < vertex_N; i++){
         edge_matrix[i] = (uint64_t *)malloc(word_num*sizeof(uint64_t));
         conflict_matrix[i] = (uint64_t *)malloc(word_num*sizeof(uint64_t));
+        vertex_color_conflicts[i] = (int *)malloc(color_num*sizeof(int));
+
+        memset(edge_matrix[i], 0, (size_t)word_num * sizeof(uint64_t));
+        memset(conflict_matrix[i], 0, (size_t)word_num * sizeof(uint64_t));
+        memset(vertex_color_conflicts[i], 0, (size_t)color_num * sizeof(int));
+
     }
+
+    memset(vertex_color, 0, (size_t)vertex_N*sizeof(int));
 
     for (i = 0; i < color_num; i++){
         color_array[i] = (uint64_t*)malloc(word_num*sizeof(uint64_t));
@@ -421,11 +442,8 @@ int main(int argc, char** argv){
     
     srand(1792829547);
 
-    for (i = 0; i < vertex_N; i++){
-        memset(edge_matrix[i], 0, (size_t)word_num * sizeof(uint64_t));
-        memset(conflict_matrix[i], 0, (size_t)word_num * sizeof(uint64_t));
-    }
-    memset(vertex_color, 0, (size_t)vertex_N*sizeof(int));
+    
+    
 
     FILE* graph_file;
 
@@ -448,11 +466,11 @@ int main(int argc, char** argv){
 
     fclose(graph_file);
 
-    /* FILE* single_bench_file;
+    FILE* single_bench_file;
     FILE* multi_bench_file;
 
     single_bench_file = fopen(testbench_file_single, "a");
-    multi_bench_file = fopen(testbench_file_multi, "a"); */
+    multi_bench_file = fopen(testbench_file_multi, "a");
 
 
     time_t raw_time = time(NULL);
@@ -496,7 +514,7 @@ int main(int argc, char** argv){
 
     
 
-    /* fprintf(single_bench_file, "%s,%d,%d,%d,%f,%d,%d\n", 
+    fprintf(single_bench_file, "%s,%d,%d,%d,%f,%d,%d\n", 
                                                         time_buffer, 
                                                         0,
                                                         rep, 
@@ -504,7 +522,7 @@ int main(int argc, char** argv){
                                                         sec, 
                                                         iter, 
                                                         tabu_tenure
-    ); */
+    );
 
     for (i = 0; i < 4; i++){
 
@@ -545,7 +563,7 @@ int main(int argc, char** argv){
 
         strftime(time_buffer_single, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
 
-        /* fprintf(single_bench_file, "%s,%d,%d,%d,%f,%d,%d\n", 
+        fprintf(single_bench_file, "%s,%d,%d,%d,%f,%d,%d\n", 
                                                             time_buffer_single,
                                                             i+1, 
                                                             rep, 
@@ -553,11 +571,11 @@ int main(int argc, char** argv){
                                                             sec, 
                                                             iter, 
                                                             tabu_tenure
-        ); */
+        );
     }
 
     printf("Sec sum : %f\nAvg: %f\n", sec_sum, sec_sum/5.0); 
-    /* fprintf(multi_bench_file, "%s,%d,%f,%f,%f,%f,%f,%d,%d\n", 
+    fprintf(multi_bench_file, "%s,%d,%f,%f,%f,%f,%f,%d,%d\n", 
                                                                     time_buffer, 
                                                                     rep, 
                                                                     final_fs/5.0, 
@@ -567,11 +585,11 @@ int main(int argc, char** argv){
                                                                     calculate_population_std(sec_array, 5),
                                                                     iter, 
                                                                     tabu_tenure
-    ); */
+    );
 
 
-    /* fclose(single_bench_file);
-    fclose(multi_bench_file); */
+    fclose(single_bench_file);
+    fclose(multi_bench_file);
 
     for (i = 0; i < tabu_tenure; i++){
         head = tabu_cur;
@@ -589,7 +607,9 @@ int main(int argc, char** argv){
         free(edge_matrix[i]);
         free(conflict_matrix[i]);
         free(tabu_matrix[i]);
+        free(vertex_color_conflicts[i]);
     }
+    free(vertex_color_conflicts);
     free(tabu_matrix);
     free(edge_matrix);
     free(conflict_matrix);

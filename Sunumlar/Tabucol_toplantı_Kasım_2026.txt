@@ -1,0 +1,63 @@
+Toplantı - 06.11.2026 - 16.00:
+
+- Ertelendi.
+
+Toplantı - 06.11.2026 - 19.00:
+
+- bit color hakkında Alp Hocam ve Gizem Hocam'ın makalesi incelenecek.
+
+- Literatürdeki düzgün algoritmaları bulup onun üzerinde geliştirme yapılacak
+- https://github.com/CoCoThink/TabuCol -- CocoThink tabucol implementasyonu
+- https://github.com/Cyril-Grelier/gcp_ahead 
+- 2024 uluslarası konferansta kabul görmüş bir algoritma
+  *** Benim C kodum ile karşılaştırılacak
+  *** Varolan algoritmalar içerisinde karşılaştırma ve iyileştirmeler.
+- Yapay zeka aracılığıyla tabucol algoritmasını buradan çek ve DIMACS algoritma ile test et 
+Basement solution elde et
+- Tabucol extract et neler vertex base kullanılıyor hangi kısımlar bitbase ile hızlandırılabilir.
+- Bunu bi şekilde veriloga çevirebiliriz. C'de bitleştirdik ve veriloğa çevirdik demek temeli sağlam.
+- Cocohead ve gcp_ahead performans karşılaştırması yap.
+
+
+- Conflict buffer bitbase olarak tutabilirim.
+- conflict buffer gerekli mi?
+
+
+- Aspiration neden böyle çalışıyor? Aspirationı iyice anla ve anlatabil !!!
+
+
+- Rep sayısı kadar hamle baktığımızda bütün hamleleri göreceğimiz garantisi yok.
+- Rep sayısını arttırabilirim ? 
+- Bu seferde bütün hamleleri gördüğümüz halde rep kadar aramaya devam edebiliriz.
+
+
+- hamleleri bit değişimi şeklinde represente edip paralel rep. (LFSR belki) Aynı hamleyi seçmemek için shuffling yapılabilir. Enes hocam biliyor. 1'den 1000'e kadar sayıların sırasını değiştirip sıralı bir şekilde çekersen her seferinde farklı bir sayı seçersin. 
+  *** örnek hamle mappingi : 23 sayısı E sarıdan maviye, 58 sayısı F sarıdan kırmızıya.
+- Bu şekilde hamleler maplenerek dinamik Rep yapılabilir. - Her seferinde oluşturulan hamlelerin %30'unu rastgele seç gibi?
+- Hamleleri bit base sayıya çevirme düşünmek lazım.
+  ***32 tane vertex 16 tane color var 48 bitlik bir vektör içinde lsb color biti gösterir sonraki 32 bit hangi vertexi seçtiğimi gösterir.
+
+Kazandırdıkları: Her seferinde ne kadar repim olması lazım bunu bilirim.
+               : Belki paralel bir şekilde hamle taraması yapabilirim. 
+
+Bir hamle havuzu gibi bir şey 
+
+!!! Kısaca her hamle bir bit mape represente edecek.
+
+Not: Şu anki zaman alan operasyonlar:
+-  Her hamle sonrası bütün komşuların conflict değerlerinin güncellenmesi O(degree(V)) kadar.
+-  Rep sayısı kadar hamle araması yapılması O(rep). (Hamle araması içerisindeki her operasyon şu anki haliyle O(1)). 
+
+-  Kendim random küçük küçük graphlar üretip onlarda parametre testi yapar. (Bu kısım deep learning projesi ile ilgili)
+
+4 tane paralel görev: 
+
+1- Aspiration anlaşılacak ve sebebi !!!
+2- Literatürde bu çözüm önerilerini adamlar nasıl çözmüş. 
+  **  Replerin sayısı nasıl tutuluyor ve aynı hamleler tespit ediliyor mu? 
+  **  Ya da benim tuttuğum gibi bir color x vertex matrix tutuyor mu?
+  **  Çalıştırılıp bizim yöntemimiz ile onların yönteminin nasıl olduğu karşılaştırılacak.
+3- 5-6 tane graph hızlıca seçelim. Parametreler çıkartılcak
+4- Mümkün olan hamleler bitbase olarak mapping edilip rastgele hamle seçilebilir mi?
+
+Zihin oyunların scraple ilk bölüm olabilir. Çölde araba sürdürüp engellerden kaçınırken telefondan soru cevaplatıldı. Adam hiçbir soruya tam cevap veremedi

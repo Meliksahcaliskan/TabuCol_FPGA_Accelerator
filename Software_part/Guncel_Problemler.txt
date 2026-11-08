@@ -31,6 +31,11 @@ Test çağırıs:
 ///// Datasets same move checks  ////
 1-  DSJC125.1 : Same moves
 2-  DSJC125.5 : Same moves
-3-  DSJC125.9 : Not Same
+3-  DSJC125.9 : Same moves
 4-  DSJC250.1 : Same moves
-5-  DSJC250.9 : 
+5-  DSJC250.9 : Same moves
+6-  flat_300_20_0 : Same moves
+7-  le450_15a : Same moves
+8-  le450_15b : Same moves
+9-  le450_25a : Same moves
+10- le450_25b : Same moves

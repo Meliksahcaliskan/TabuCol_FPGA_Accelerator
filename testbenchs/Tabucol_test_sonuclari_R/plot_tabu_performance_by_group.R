@@ -54,6 +54,18 @@ plot_tabu_performance_by_group <- function(df,
       y = rlang::as_name(rlang::enquo(y_col)),
       color = rlang::as_name(rlang::enquo(group_col)),
       fill = rlang::as_name(rlang::enquo(group_col))
+    ) +
+    geom_label(
+      data          = testbench_ratio_labels,
+      aes(x = data, y = label_y, label = ratio_label),
+      inherit.aes   = FALSE,
+      vjust         = -0.4,
+      color         = "#f9e2af",
+      fill          = "#313244",
+      size          = 3,
+      fontface      = "bold",
+      label.size    = 0.3,
+      label.padding = unit(0.15, "lines")
     )
   
   # Save plot if a filename path is provided

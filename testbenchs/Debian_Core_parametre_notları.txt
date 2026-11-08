@@ -7,5 +7,3 @@
 450 9 core 5 (file)
 500 10 core 6 (file)
 550 11 core 7 (file)
-
-DSJC125.9 content mismatch ? Bir sıkıntı var. C ile bitbase arasında çok fazla fark var.
