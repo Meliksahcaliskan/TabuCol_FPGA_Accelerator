@@ -1,9 +1,9 @@
-150 3 core 9 (file)
-200 4 core 8 (file)
-250 5 core 1 (file) 
-300 6 core 2 (file) 
-350 7 core 3 (file) 9-10-11-12-13-14
-400 8 core 4 (file)
-450 9 core 5 (file)
-500 10 core 6 (file)
-550 11 core 7 (file)
+150 taskset -c 3 core 1 (file) 
+200 taskset -c 4 core 2 (file) 
+250 taskset -c 5 core 3 (file) 
+300 taskset -c 6 core 4 (file) 
+350 taskset -c 7 core 5 (file) tabu tenure 5-6-7-8-9-10-11-12
+400 taskset -c 8 core 6 (file) 
+450 taskset -c 9 core 7 (file) 
+500 taskset -c 10 core 8 (file) 
+550 taskset -c 11 core 9 (file)

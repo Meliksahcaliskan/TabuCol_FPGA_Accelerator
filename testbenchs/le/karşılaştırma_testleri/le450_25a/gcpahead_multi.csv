@@ -1,0 +1,2 @@
+Date,Rep,Fs,Solve_time_avg,Solve_time_min,Solve_time_max,Solve_time_std,Iteration,Tabu_tenure,Solve_time_med
+2026-11-16 21:31:36,90,0.000000,0.003407,0.002495,0.006702,0.000883,100000000,7,0.003216

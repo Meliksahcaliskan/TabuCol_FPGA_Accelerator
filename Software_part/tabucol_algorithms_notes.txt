@@ -1,0 +1,29 @@
+CoCoThink Tabucol : 
+
+- Her bir iterasyonda bütün hamle uzayını araştırıyor.
+- Hamle uzayını ararken hem tabu_olmayan hem de tabu_olan hamleler arasında en iyi sonucu veren hamleleri ayrı birer listede tutuyor
+  ** Listelerin amacı bazı hamlelerin aynı DeltaF değeri verebiliyor olmaları.
+- Uzay araması sonucunda aspiration kriterine bakıyor: Aşağıdaki iki şartın da sağlanması gerekiyor:
+  ** 1- En iyi yasaklı hamle önceki bilinen en iyi çözümden daha iyiyse 
+  ** 2- Güncel çözüm uzayında en iyi yasaklı hamle en iyi yasak olmayan hamleden daha iyiyse
+- Eğer aspiration kriterini sağlıyorsa bu iterasyonda en iyi yasaklı hamle listesinden rastgele bir hamle seçilip uygulanıyor
+- Eğer aspiration kriter sağlanmıyorsa yasaklı olmayan hamleler listesinden rastgele bir hamle seçilip uygulanıyor.
+- Hamlelerin rastgele seçilmesi çok mantıklı çünkü her iterasyon deterministic bir şekilde hamle uzayı araştırılıyor.
+- Tabu tenure matrisinde yapılan hamlenin değerini güncelliyor. Güncelleme şekli : iter+f+rand()%10.  Yani o hamle yapıldığında f sayısı yüksek ise daha uzun süre yasaklı kalıyor. Bir de yalandan 0-10 arası rastgele sayı da eklemiş.
+- Son olarak vertex x renk conflict matrisinde hamle yapılan vertexin komşularını gezip eski rengin conflictini 1 azaltıp yeni rengin conflictini 1 arttırıyor.
+
+
+gcp_ahead Tabucol :
+
+- Şimdilik gördüğüm kadarıyla ayrı ayrı _conflict[color][vertex] ve _deltas[color][vertex] matrixi tanımlıyor.
+- Tabu listesi bunda da bir matriks olarak tutuluyor.
+-  Bunda da en iyi renklendirmelerden rastgele bir hamle seçiliyor.
+- Tabu matriks içinde de bir hamlenin yasaklı duruma sokulması esnasında şuna benzer bir formül uygulanıyor: turn+ min değer ile max değer arası uniform bir random sayı + conflict olan vertex sayısı * alpha değeri. 
+- Bu algoritmanın iki kullanım seçeneği var: 
+  ** Belirli bir k değeri ile çözüm
+  ** k değerlerini çöze çöze azaltarak gittiği bir kullanım
+- Buradaki aspiration kriter: f + delta f < best_found. 
+- önceki kodun aksine hiçbir tabu olmayan hamle yoksa o iterasyonu atlıyor sadece. Tabu matrix sayaç usulü gittiği için hamlelerin tabuluk durumu zamanla düşebiliyor.
+- 
+
+

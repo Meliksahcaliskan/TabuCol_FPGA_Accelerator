@@ -1,0 +1,6 @@
+sed -i '2,$d' CoCoThink_multi.csv
+sed -i '2,$d' CoCoThink_single.csv
+sed -i '2,$d' gcpahead_multi.csv
+sed -i '2,$d' gcpahead_single.csv
+sed -i '2,$d' hertz_multi.csv
+sed -i '2,$d' hertz_single.csv

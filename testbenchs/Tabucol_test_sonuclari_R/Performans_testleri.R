@@ -1,21 +1,19 @@
 library(tidyverse)
 
-DSJC125.5_C_single <- read.csv("../DSJC/performans_testleri/DSJC125.5/DSJC125.5_C_single.csv")
-
-
 library(glue)
 
 testbench <- data.frame(
-  klasor = c("DSJC", "DSJC", "DSJC", "DSJC", "DSJC", "flat", "le", "le", "le", "le"),
-  ad     = c("DSJC125.1", "DSJC125.5", "DSJC125.9", "DSJC250.1", "DSJC250.9",
+  klasor = c("DSJC", "DSJC", "DSJC", "DSJC", "DSJC", "DSJC","flat", "le", "le", "le", "le"),
+  ad     = c("DSJC125.1", "DSJC125.5", "DSJC125.9", "DSJC250.1", "DSJC250.9", "DSJC500.1",
              "flat300_20_0", "le450_15a", "le450_15b", "le450_25a", "le450_25b")
 )
 
 oku <- function(klasor, ad) {
-  yol <- glue("../{klasor}/performans_testleri/{ad}/{ad}")
+  yol <- glue("../{klasor}/Karşılaştırma_testleri/{ad}/")
   bind_rows(
-    read.csv(glue("{yol}_C_single.csv")) |>  mutate(mode = "C", data = ad),
-    read.csv(glue("{yol}_bitbase_single.csv")) |>  mutate(mode = "bitbase", data = ad)
+    read.csv(glue("{yol}hertz_single.csv")) |>  mutate(algorithm = "hertz", data = ad),
+    read.csv(glue("{yol}CoCoThink_single.csv")) |>  mutate(algorithm = "CoCoThink", data = ad),
+    read.csv(glue("{yol}gcpahead_single.csv")) |>  mutate(algorithm = "gcpahead", data = ad)
   )
 }
 
@@ -29,13 +27,12 @@ summary(ready_single_performans)
 names(single_performans_tests)
 
 ready_single_performans <- single_performans_tests |> 
-  bind_rows() |> 
-  filter(substr(Date, 1, 10) == "2026-10-26")
+  bind_rows()
 
 
-write.csv(ready_single_performans, "Tables/Single_performans_test_new_count_base.csv")
+write.csv(ready_single_performans, "Tables/Implementation_Performance_tests.csv")
 
-ready_single_performans <- read.csv("Tables/Single_performans_test.csv")
+ready_single_performans <- read.csv("Tables/Implementation_Performance_tests.csv")
 
 view(ready_single_performans)
 
@@ -45,9 +42,20 @@ view(ready_single_performans[["DSJC125.5"]])
 source("plot_tabu_performance.R")
 source("plot_tabu_performance_by_group.R")
 
-testbench_summary <- ready_single_performans |>
-  group_by(data, mode) |>
-  summarise(Avg_Solve_time = mean(Solve_time, na.rm = TRUE), .groups = "drop")
+ready_single_performans |>
+  group_by(data, algorithm) |>
+  summarise(Avg_Solve_time = mean(Solve_time, na.rm = TRUE), .groups = "drop") |> 
+  plot_tabu_performance_by_group(
+    x_col     = data,
+    y_col     = Avg_Solve_time,
+    group_col = algorithm,
+    x_angle   = 45,
+    y_trans   = "sqrt",
+    title     = "Testbench Performans Karşılaştırması — hertz vs CoCoThink vs gcpahead",
+    subtitle  = "Testbench / Average Çözüm Süresi",
+    filename  = "Performans_Testleri/Testbench_Avg_Solve_Time_Hertz_vs_CocoThink_vs_gcpahead.png"
+  ) 
+
 
 testbench_ratio_labels <- testbench_summary |>
   pivot_wider(names_from = mode, values_from = Avg_Solve_time) |>
@@ -58,14 +66,4 @@ testbench_ratio_labels <- testbench_summary |>
   ) |>
   select(data, ratio_label, label_y)
 
-testbench_summary |>
-  plot_tabu_performance_by_group(
-    x_col     = data,
-    y_col     = Avg_Solve_time,
-    group_col = mode,
-    x_angle   = 45,
-    y_trans   = "sqrt",
-    title     = "Testbench Performans Karşılaştırması — C vs Bitbase",
-    subtitle  = "Testbench / Ortalama Çözüm Süresi | Etiket: C/Bitbase Hız Oranı",
-    filename  = "Performans_Testleri/Testbench_Avg_Solve_Time_C_vs_Bitbase.png"
-  ) 
+  

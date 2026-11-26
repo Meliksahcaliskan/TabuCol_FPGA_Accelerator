@@ -39,3 +39,5 @@ Test çağırıs:
 8-  le450_15b : Same moves
 9-  le450_25a : Same moves
 10- le450_25b : Same moves
+
+./tabucol_hertz.exe 125 5 100 7 25000 "../testbenchs/DSJC/DSJC125.1.edgelist" "../testbenchs/DSJC/Karşılaştırma_testleri/DSJC125.1/hertz_single.csv" "../testbenchs/DSJC/Karşılaştırma_testleri/DSJC125.1/hertz_multi.csv"
