@@ -1,6 +1,16 @@
-sed -i '2,$d' CoCoThink_multi.csv
-sed -i '2,$d' CoCoThink_single.csv
-sed -i '2,$d' gcpahead_multi.csv
-sed -i '2,$d' gcpahead_single.csv
-sed -i '2,$d' hertz_multi.csv
-sed -i '2,$d' hertz_single.csv
+sed -i '2,$d' head_multi.csv
+cat head_multi.csv
+sed -i '2,$d' head_single.csv
+cat head_single.csv
+sed -i '2,$d' gcp_ahead_multi.csv
+cat gcp_ahead_multi.csv
+sed -i '2,$d' gcp_ahead_single.csv
+cat gcp_ahead_single.csv
+sed -i '2,$d' gcol_multi.csv
+cat gcol_multi.csv
+sed -i '2,$d' gcol_single.csv
+cat gcol_single.csv
+sed -i '2,$d' coloringutility_multi.csv
+cat coloringutility_multi.csv
+sed -i '2,$d' coloringutility_single.csv
+cat coloringutility_single.csv

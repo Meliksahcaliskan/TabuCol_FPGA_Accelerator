@@ -1,0 +1,7 @@
+Executables/tabucol_head_dyn.exe 300 20 0.6 10 1000000000 "../testbenchs/flat/flat300_20_0.edgelist" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/head_single.csv" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/head_multi.csv"
+
+Executables/tabucol_gcp_ahead_dyn.exe 300 20 0.6 10 1000000000 "../testbenchs/flat/flat300_20_0.edgelist" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/gcp_ahead_single.csv" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/gcp_ahead_multi.csv"
+
+Executables/tabucol_coloringutility_dyn.exe 300 20 0.6 10 1000000000 "../testbenchs/flat/flat300_20_0.edgelist" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/coloringutility_single.csv" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/coloringutility_multi.csv"
+
+Executables/tabucol_gcol_dyn.exe 300 20 0.6 10 1000000000 "../testbenchs/flat/flat300_20_0.edgelist" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/gcol_single.csv" "../testbenchs/flat/Karşılaştırma_testleri/flat300_20_0/gcol_multi.csv"

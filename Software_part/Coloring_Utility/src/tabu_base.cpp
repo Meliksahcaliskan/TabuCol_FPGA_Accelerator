@@ -214,6 +214,26 @@ void tabu_base::generate_random()
     best_state_fitness = 0;
 }
 
+// BENCHMARK ADDITION (used by main_bench.cpp): identical to generate_random()
+// except that the colors (1..k) are given instead of drawn, so every
+// implementation in the benchmark can start from the same rand() % k coloring.
+// Unlike assign_solution(), it does not call init() again.
+void tabu_base::assign_initial_solution(const refer *initial)
+{
+    refer i;
+
+    for (i=0;i<G->n;i++)
+    {
+        solution[i] = initial[i];
+        best_solution[i] = solution[i];
+    }
+
+    fitness = compute_fitness(solution);
+
+    aspiration_fitness = fitness;
+    best_state_fitness = 0;
+}
+
 void tabu_base::generate_Brelaz()
 {
     refer i;
@@ -381,7 +401,7 @@ void tabu_base::mutate_tabu()
     long vertex,color;
     long index;
 
-    // we construct the neighborhood
+    // we construct the neighborhood search for every possible move
     best_fitness = 0;
     best_moves_count = 0;
     for (r=0;r<conflicts;r++)
@@ -418,7 +438,7 @@ void tabu_base::mutate_tabu()
             }
         }
     }
-    fitness_counter+=conflicts*(colors-1);
+    fitness_counter+=conflicts*(colors-1);  // ?
     //iteration_counter++;
 
     if (best_fitness > fitness)
@@ -472,6 +492,9 @@ void tabu_base::mutate_tabu()
     update_collisions(vertex,previous_color);
 }
 
+
+
+//////////////////////////////////////////////////////////////////////////
 void tabu_base::mutate_tabu_rls_b()
 {
     refer i;

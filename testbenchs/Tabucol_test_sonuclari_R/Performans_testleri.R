@@ -11,13 +11,15 @@ testbench <- data.frame(
 oku <- function(klasor, ad) {
   yol <- glue("../{klasor}/Karşılaştırma_testleri/{ad}/")
   bind_rows(
-    read.csv(glue("{yol}hertz_single.csv")) |>  mutate(algorithm = "hertz", data = ad),
-    read.csv(glue("{yol}CoCoThink_single.csv")) |>  mutate(algorithm = "CoCoThink", data = ad),
-    read.csv(glue("{yol}gcpahead_single.csv")) |>  mutate(algorithm = "gcpahead", data = ad)
+    read.csv(glue("{yol}head_multi.csv")) |>  mutate(algorithm = "head", data = ad),
+    read.csv(glue("{yol}coloringutility_multi.csv")) |>  mutate(algorithm = "coloringutility", data = ad),
+    read.csv(glue("{yol}gcp_ahead_multi.csv")) |>  mutate(algorithm = "gcp_ahead", data = ad),
+    read.csv(glue("{yol}gcol_multi.csv")) |>  mutate(algorithm = "gcol", data = ad)
   )
 }
 
-single_performans_tests <- setNames(
+
+multi_performans_tests <- setNames(
   Map(oku, testbench$klasor, testbench$ad),
   testbench$ad
 )
@@ -26,13 +28,13 @@ summary(ready_single_performans)
 
 names(single_performans_tests)
 
-ready_single_performans <- single_performans_tests |> 
+ready_multi_performans <- multi_performans_tests |> 
   bind_rows()
 
 
-write.csv(ready_single_performans, "Tables/Implementation_Performance_tests.csv")
+write.csv(ready_multi_performans, "Tables/Dynamic_Implementation_Performance_tests_multi.csv")
 
-ready_single_performans <- read.csv("Tables/Implementation_Performance_tests.csv")
+ready_single_performans <- read.csv("Tables/Dynamic_Implementation_Performance_tests.csv")
 
 view(ready_single_performans)
 
@@ -44,16 +46,16 @@ source("plot_tabu_performance_by_group.R")
 
 ready_single_performans |>
   group_by(data, algorithm) |>
-  summarise(Avg_Solve_time = mean(Solve_time, na.rm = TRUE), .groups = "drop") |> 
+  summarise(Avg_iter_time = mean(end_iter, na.rm = TRUE), .groups = "drop") |> 
   plot_tabu_performance_by_group(
     x_col     = data,
-    y_col     = Avg_Solve_time,
+    y_col     = Avg_iter_time,
     group_col = algorithm,
     x_angle   = 45,
     y_trans   = "sqrt",
-    title     = "Testbench Performans Karşılaştırması — hertz vs CoCoThink vs gcpahead",
-    subtitle  = "Testbench / Average Çözüm Süresi",
-    filename  = "Performans_Testleri/Testbench_Avg_Solve_Time_Hertz_vs_CocoThink_vs_gcpahead.png"
+    title     = "Testbench Performans Karşılaştırması — Dynamic Tenure",
+    subtitle  = "Testbench / Average Iterasyon Sayısı",
+    filename  = "Performans_Testleri/Testbench_Avg_Iter_Count_Dynamic_Tenure.png"
   ) 
 
 

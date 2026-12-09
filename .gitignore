@@ -13,6 +13,20 @@ verilog_pratik/
 Quartus-web-13.0.1.232-windows.tar
 
 # ───────────────────────────────────────────────
+# Test-results
+# ───────────────────────────────────────────────
+testbenchs/DSJC/Karşılaştırma_testleri
+testbenchs/flat/Karşılaştırma_testleri
+testbenchs/le/Karşılaştırma_testleri
+
+testbenchs/Tabucol_test_sonuclari_R/.RDataTmp
+testbenchs/Tabucol_test_sonuclari_R/.RDataTmp1
+testbenchs/Tabucol_test_sonuclari_R/.RDataTmp2
+Sunumlar/
+Software_part/gcp_ahead/src/Claude outputs/
+
+
+# ───────────────────────────────────────────────
 # Makaleler
 # ───────────────────────────────────────────────
 Makaleler/

@@ -28,10 +28,15 @@
  * conflict count instead of only found / not found. tabucol.cpp's own loop
  * runs t_max + 1 iterations (it stops when t > t_max); here at most iter.
  *
- * Initial solution: tabu_base::generate_random() (uniform, the original).
- * Run r: srand(BASE_SEED + r) (random_generator uses rand()).
- * Timed region: generate_random() (random coloring + conflict tables and
- * fitness) + search, like the random coloring + search in tabucol_hertz.
+ * Initial solution: color[v] = rand() % k after srand(BASE_SEED + r), i.e. the
+ * SAME initial coloring as tabucol_hertz, HEAD, gCol and gcp_ahead for the same
+ * run, loaded with tabu_base::assign_initial_solution() (a small BENCHMARK
+ * ADDITION to tabu_base: generate_random() with the colors given; the
+ * original generate_random() draws 1 + k*rand()/(RAND_MAX+1), a different
+ * coloring for the same seed). Run r: srand(BASE_SEED + r); random_generator
+ * (tie-breaking, tenure) also uses rand().
+ * Timed region: random coloring + assign_initial_solution() (conflict
+ * tables and fitness) + search, like the random coloring + search in tabucol_hertz.
  * tabu_base::init() is only allocation / zeroing and is done before the
  * timer (tabucol_hertz also allocates its matrices outside the timer).
  *   NOTE: init() also allocates CLUSTERS_MAX (2000) "cluster" objects
@@ -58,7 +63,7 @@
 #include "graphs_common.h"
 #include "tabu_base.h"
 
-static const int NUM_RUNS = 35;
+static const int NUM_RUNS = 5;
 static const unsigned BASE_SEED = 1792829547u;
 
 static double calculate_population_std(const double *d, int n) {
@@ -149,16 +154,22 @@ int main(int argc, char **argv) {
 
     std::FILE *single = std::fopen(argv[7], "a");
     std::FILE *multi = std::fopen(argv[8], "a");
+    std::FILE *conflict_track = std::fopen("fs_track.csv", "w");
+
+    long max_iter = 0;
+    int max_iter_run = 0;
 
     std::printf("ColoringUtility tabu_base (mutate_tabu): n=%d m=%lu k=%d alpha=%d/10 A=L=%d "
                 "B=%d iter=%d\n",
                 vertex_N, G->m, color_num, alpha_int, L, B, iter);
 
     const long long m = (long long)G->m;
+    std::vector<refer> init_col(vertex_N);
     const std::string t_first = now_str();
     double sec_array[NUM_RUNS];
     double sec_sum = 0, sec_min = 0, sec_max = 0, fs_sum = 0;
-
+    
+    std::fprintf(conflict_track, "Count,Conflict\n");
     for (int run = 0; run < NUM_RUNS; ++run) {
         std::srand(BASE_SEED + (unsigned)run);
 
@@ -166,7 +177,8 @@ int main(int argc, char **argv) {
         ts->init(G, (refer)color_num, alpha_int, L, B);
 
         const auto t_start = std::chrono::steady_clock::now();
-        ts->generate_random();
+        for (int v = 0; v < vertex_N; v++) init_col[v] = (refer)(std::rand() % color_num) + 1;
+        ts->assign_initial_solution(init_col.data());
 
         // fitness = m - #conflicting edges (maximised); solved when fitness >= m
         long long best_fitness = ts->get_fitness();
@@ -175,7 +187,14 @@ int main(int argc, char **argv) {
             ts->mutate_tabu();
             if (ts->get_fitness() > best_fitness) best_fitness = ts->get_fitness();
             t++;
+            std::fprintf(conflict_track, "%d,%d\n", run, ts->get_conflicting_vertices_count());
         }
+        if (t >= max_iter){
+            max_iter = t;
+            max_iter_run = run;
+            
+        }
+            
 
         const auto t_end = std::chrono::steady_clock::now();
         const double sec = std::chrono::duration<double>(t_end - t_start).count();
@@ -213,7 +232,9 @@ int main(int argc, char **argv) {
                      fs_sum / NUM_RUNS, sec_sum / NUM_RUNS, sec_min, sec_max,
                      calculate_population_std(sec_array, NUM_RUNS), iter, L, sec_med);
 
+    std::printf("Max Iter : %d\n", max_iter_run);
     if (single) std::fclose(single);
     if (multi) std::fclose(multi);
+    if (conflict_track) std::fclose(conflict_track);
     return 0;
 }

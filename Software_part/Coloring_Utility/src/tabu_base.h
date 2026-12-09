@@ -99,6 +99,9 @@ public:
     void init(graph G, refer colors, int alpha, int A, int B);
     void deinit();
     void generate_random();
+    // BENCHMARK ADDITION (main_bench.cpp): start from a given coloring (colors 1..k),
+    // same state as generate_random() leaves (no re-init, aspiration = initial fitness)
+    void assign_initial_solution(const refer *initial);
     void generate_Brelaz();
     long long compute_fitness(refer *solution);
     long long get_fitness();
